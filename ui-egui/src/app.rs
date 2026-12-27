@@ -664,7 +664,7 @@ impl VlcApp {
                     painter.rect_stroke(
                         screen.shrink(10.0),
                         egui::Rounding::same(10.0),
-                        egui::Stroke::new(2.0, ACCENT),
+                        egui::Stroke::new(2.0_f32, ACCENT),
                     );
                     painter.text(
                         egui::pos2(screen.center().x, screen.top() + 40.0),
@@ -1005,6 +1005,7 @@ impl VlcApp {
         // `&mut self`. Use a local flag and sync it back afterwards.
         let mut open = self.show_open;
         let subtitle_mode = self.open_subtitle_mode;
+        let close = std::cell::Cell::new(false);
         egui::Window::new(if subtitle_mode {
             "Load external subtitle"
         } else {
@@ -1034,29 +1035,29 @@ impl VlcApp {
                         }
                         self.open_path.clear();
                         self.open_subtitle_mode = false;
-                        open = false;
+                        close.set(true);
                     }
                 } else {
                     if ui.button("Play now").clicked() {
                         self.enqueue_source(true);
-                        open = false;
+                        close.set(true);
                     }
                     if ui.button("Add to playlist").clicked() {
                         self.enqueue_source(false);
-                        open = false;
+                        close.set(true);
                     }
                 }
                 if ui.button("Cancel").clicked() {
                     self.open_path.clear();
                     self.open_subtitle_mode = false;
-                    open = false;
+                    close.set(true);
                 }
             });
             if subtitle_mode {
                 response.request_focus();
             }
         });
-        self.show_open = open;
+        self.show_open = open && !close.get();
     }
 
     fn draw_equalizer_window(&mut self, ctx: &egui::Context) {
