@@ -176,7 +176,7 @@ impl MediaBackend for StubBackend {
         self.caps
     }
 
-    fn open(&mut self, source: &str) -> Result<(), MediaError> {
+    fn open(&mut self, _source: &str) -> Result<(), MediaError> {
         if self.fail_open {
             return Err(MediaError::load("stub configured to fail"));
         }
