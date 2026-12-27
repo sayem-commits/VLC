@@ -65,7 +65,7 @@ jobs:
         if: failure()
         shell: bash
         run: |
-          grep -E "error" test_out.txt | head -8 > errs.txt || true
+          grep -E "error|FAILED|panicked|failures:|---- " test_out.txt | head -12 > errs.txt || true
           if [ -s errs.txt ]; then
             while IFS= read -r line; do echo "::error::$line"; done < errs.txt
           else

@@ -1078,7 +1078,7 @@ impl VlcApp {
                     egui::ComboBox::from_id_source("eq_preset")
                         .selected_text(current)
                         .show_ui(ui, |ui| {
-                            ui.selectable_label(!self.eq_enabled, "Off");
+                            let _ = ui.selectable_label(!self.eq_enabled, "Off");
                             for preset in &presets {
                                 let is_current = self.eq_enabled
                                     && self.controller.state.equalizer.as_deref()
@@ -1347,10 +1347,10 @@ fn fmt_freq(hz: f32) -> String {
 /// compiled in and the runtime can be found; the stub demo backend otherwise.
 /// Returns the backend, its kind, and (on libvlc failure) diagnostics for the
 /// Help window.
-fn create_best_backend(hw_accel: bool) -> (BoxedBackend, BackendKind, Option<String>) {
+fn create_best_backend(_hw_accel: bool) -> (BoxedBackend, BackendKind, Option<String>) {
     #[cfg(feature = "libvlc")]
     {
-        match backend_libvlc::create_backend_with_hw_accel(hw_accel) {
+        match backend_libvlc::create_backend_with_hw_accel(_hw_accel) {
             Ok(backend) => return (backend, BackendKind::LibVlc, None),
             Err(err) => {
                 eprintln!("libvlc unavailable, falling back to the stub backend:\n{err}");

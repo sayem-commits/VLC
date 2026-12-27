@@ -274,14 +274,9 @@ impl MediaBackend for StubBackend {
         if self.media.is_none() {
             return Err(MediaError::NotLoaded);
         }
-        let next_id = self
-            .tracks
-            .subtitle
-            .iter()
-            .map(|t| t.id)
-            .max()
-            .unwrap_or(100)
-            + 1;
+        // External subtitles get ids from 101 upward so they can never
+        // collide with embedded track ids.
+        let next_id = 100 + self.tracks.subtitle.len() as u32 + 1;
         let name = player_core::playlist::default_title(path);
         self.tracks.subtitle.push(SubtitleTrack {
             id: next_id,
