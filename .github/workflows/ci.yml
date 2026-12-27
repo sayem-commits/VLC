@@ -34,7 +34,20 @@ jobs:
           components: clippy
       - uses: Swatinem/rust-cache@v2
       - name: cargo clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo clippy --workspace --all-targets --message-format=short -- -D warnings 2>&1 | tee clippy_out.txt
+      - name: surface errors as check annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "error" clippy_out.txt | head -8 > errs.txt || true
+          if [ -s errs.txt ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < errs.txt
+          else
+            echo "::error::clippy failed (see raw log)"
+          fi
 
   test:
     name: test (windows)
@@ -44,7 +57,20 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: cargo test (default features, stub backend)
-        run: cargo test --workspace
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --message-format=short 2>&1 | tee test_out.txt
+      - name: surface errors as check annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "error" test_out.txt | head -8 > errs.txt || true
+          if [ -s errs.txt ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < errs.txt
+          else
+            echo "::error::cargo test failed (see raw log)"
+          fi
       - name: cargo test (libvlc FFI compiles without the VLC SDK)
         run: cargo test --workspace --features backend-libvlc/libvlc
       - name: cargo build (release)
