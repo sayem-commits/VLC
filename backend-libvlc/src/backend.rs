@@ -554,7 +554,7 @@ impl MediaBackend for LibVlcBackend {
         let playing = match self.require_player() {
             Ok(player) => {
                 // SAFETY: player handle is valid; is_playing is a cheap query.
-                unsafe { (self.api.libvlc_media_player_is_playing)(player) } == 1
+                unsafe { (self.api.libvlc_media_player_is_playing)(player) == 1 }
             }
             Err(_) => false,
         };
