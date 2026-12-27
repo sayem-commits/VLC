@@ -35,7 +35,7 @@ impl RuntimeProbe {
     /// Probe the current system for libvlc.
     pub fn probe() -> Self {
         let libs = candidate_libraries();
-        let searched = libs.iter().cloned().collect();
+        let searched = libs.clone();
         let lib_path = libs.into_iter().find(|p| p.exists());
         let plugin_dirs = candidate_plugin_dirs();
         let plugin_dir_hint = plugin_dirs.into_iter().find(|p| p.exists());

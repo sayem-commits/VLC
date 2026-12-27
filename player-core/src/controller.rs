@@ -445,7 +445,7 @@ impl PlayerController {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::backend::{BackendCaps, BackendSnapshot};
+    use crate::backend::{BackendCaps, BackendSnapshot, MediaBackend};
     use std::sync::{Arc, Mutex};
 
     /// A controllable fake backend used by controller tests.
