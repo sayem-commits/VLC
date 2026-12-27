@@ -13,15 +13,15 @@ jobs:
   fmt:
     name: rustfmt (windows)
     runs-on: windows-latest
-    # Informational for now: run `cargo fmt --all` locally, commit the result,
-    # then remove `continue-on-error` to make this blocking.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
-      - name: cargo fmt --check
+      # Informational until a rustfmt-formatted baseline is committed: the
+      # step is allowed to fail (shows as a warning, never fails the job).
+      - name: cargo fmt --check (informational)
+        continue-on-error: true
         run: cargo fmt --all -- --check
 
   clippy:

@@ -243,9 +243,11 @@ mod tests {
 
     #[test]
     fn progress_is_clamped() {
-        let mut s = PlayerState::default();
-        s.duration = Duration::from_secs(100);
-        s.position = Duration::from_secs(250);
+        let mut s = PlayerState {
+            duration: Duration::from_secs(100),
+            position: Duration::from_secs(250),
+            ..Default::default()
+        };
         assert!((s.progress() - 1.0).abs() < f32::EPSILON);
         s.position = Duration::from_secs(50);
         assert!((s.progress() - 0.5).abs() < 0.01);
@@ -264,8 +266,10 @@ mod tests {
 
     #[test]
     fn volume_zero_does_not_unmute() {
-        let mut s = PlayerState::default();
-        s.muted = true;
+        let mut s = PlayerState {
+            muted: true,
+            ..Default::default()
+        };
         s.set_volume(0.0);
         assert!(s.muted);
         s.set_volume(0.5);

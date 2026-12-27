@@ -21,6 +21,6 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "VLC-Rust Modern",
         options,
-        Box::new(|cc| Ok(Box::new(app::VlcApp::new(cc)) as Box<dyn eframe::App>)),
+        Box::new(|cc| Box::new(app::VlcApp::new(cc)) as Box<dyn eframe::App>),
     )
 }

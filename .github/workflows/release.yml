@@ -1,0 +1,67 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows x64 portable
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: cargo build (release, libvlc backend)
+        run: cargo build --release -p ui-egui --features libvlc
+
+      - name: Stage portable package
+        shell: pwsh
+        run: |
+          $stage = "stage/vlc-rust-modern-windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item target/release/vlc-rust-modern.exe $stage/
+          Copy-Item README.md $stage/
+          Copy-Item LICENSE $stage/
+          @"
+          VLC-Rust Modern — Windows x64 portable build
+          ============================================
+
+          Run:  vlc-rust-modern.exe
+
+          Playback uses the VLC runtime if it is installed
+          (C:\Program Files\VideoLAN\VLC\libvlc.dll is detected
+          automatically). Without VLC the app starts in demo mode.
+
+          Optional environment variables:
+            VLC_LIBVLC_PATH  full path to libvlc.dll (or its folder)
+            VLC_PLUGIN_PATH  folder containing VLC's plugins
+
+          Keyboard shortcuts: press F1 inside the app.
+          "@ | Out-File -Encoding utf8 $stage/INSTALL.txt
+
+      - name: Create zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path stage/vlc-rust-modern-windows-x64/* `
+            -DestinationPath vlc-rust-modern-windows-x64.zip -Force
+          Get-Item vlc-rust-modern-windows-x64.zip | Select-Object Name, Length
+
+      - name: Upload artifact (every run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlc-rust-modern-windows-x64
+          path: vlc-rust-modern-windows-x64.zip
+
+      - name: Attach to GitHub Release (tag pushes)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: vlc-rust-modern-windows-x64.zip

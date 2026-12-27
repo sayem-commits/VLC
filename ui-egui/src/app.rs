@@ -175,6 +175,7 @@ impl VlcApp {
             self.show_playlist || self.show_equalizer || self.show_help || self.show_open;
         let recent_error = self
             .last_error
+            .as_ref()
             .map(|(_, at)| at.elapsed() < Duration::from_secs(6))
             .unwrap_or(false);
         let target = if !self.controller.state.is_playing()
@@ -1206,6 +1207,7 @@ impl VlcApp {
     fn draw_error_toast(&mut self, ctx: &egui::Context) {
         let expired = self
             .last_error
+            .as_ref()
             .map(|(_, at)| at.elapsed() >= Duration::from_secs(6))
             .unwrap_or(true);
         if expired {
