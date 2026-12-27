@@ -397,14 +397,17 @@ impl VlcApp {
                     BackendKind::LibVlc => ("libvlc", ACCENT),
                     BackendKind::Stub => ("demo (stub)", egui::Color32::from_rgb(0x6b, 0xb0, 0xf0)),
                 };
-                let badge = egui::RichText::new(format!(" {badge} ")).small();
+                let badge = egui::RichText::new(format!(" {badge} "))
+                    .small()
+                    .color(color);
                 let hint = if self.backend_kind == BackendKind::Stub {
-                    "Simulated playback — files do not decode.\nBuild with --features libvlc                      for real playback."
+                    "Simulated playback — files do not decode.\nBuild with \
+                     --features libvlc for real playback."
                 } else {
                     "Real playback through libvlc (runtime loaded)."
                 };
                 ui.add(
-                    egui::Button::new(badge.text_color(color))
+                    egui::Button::new(badge)
                         .fill(egui::Color32::from_black_alpha(60))
                         .rounding(egui::Rounding::same(6.0)),
                 )
@@ -1060,7 +1063,7 @@ impl VlcApp {
                         .equalizer
                         .clone()
                         .unwrap_or_else(|| "Off".to_string());
-                    egui::ComboBox::from_id_salt("eq_preset")
+                    egui::ComboBox::from_id_source("eq_preset")
                         .selected_text(current)
                         .show_ui(ui, |ui| {
                             ui.selectable_label(!self.eq_enabled, "Off");
