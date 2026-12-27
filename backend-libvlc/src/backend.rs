@@ -579,7 +579,9 @@ impl MediaBackend for LibVlcBackend {
         };
 
         // Refresh the track cache only when VLC's reported counts changed.
-        let (audio_count, spu_count, tracks) = {
+        // The new counts are stored in the cache itself, so only the list is
+        // returned here.
+        let tracks = {
             let mut cache = self.track_cache.lock().unwrap_or_else(|e| e.into_inner());
             if self.media.is_null() {
                 let fresh = TrackList::default();
