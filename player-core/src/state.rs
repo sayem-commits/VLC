@@ -278,9 +278,11 @@ mod tests {
 
     #[test]
     fn reset_for_new_media_clears_transient() {
-        let mut s = PlayerState::default();
-        s.duration = Duration::from_secs(10);
-        s.position = Duration::from_secs(5);
+        let mut s = PlayerState {
+            duration: Duration::from_secs(10),
+            position: Duration::from_secs(5),
+            ..Default::default()
+        };
         s.ab_loop = ABLoop::new();
         s.ab_loop.set_a(Duration::from_secs(1));
         s.ab_loop.set_b(Duration::from_secs(2));

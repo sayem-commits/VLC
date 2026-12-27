@@ -339,7 +339,8 @@ impl VlcApp {
             }
         }
         self.open_path.clear();
-        self.show_open = false;
+        // The open dialog itself is closed by the caller (it owns the local
+        // `open` flag egui is holding).
     }
 
     fn cycle_audio_track(&mut self) {
@@ -999,15 +1000,20 @@ impl VlcApp {
     }
 
     fn draw_open_window(&mut self, ctx: &egui::Context) {
-        egui::Window::new(if self.open_subtitle_mode {
+        // egui's Window holds the `&mut bool` from `.open()` across `.show()`,
+        // so it must NOT borrow from `self` — the closure also captures
+        // `&mut self`. Use a local flag and sync it back afterwards.
+        let mut open = self.show_open;
+        let subtitle_mode = self.open_subtitle_mode;
+        egui::Window::new(if subtitle_mode {
             "Load external subtitle"
         } else {
             "Open media"
         })
-        .open(&mut self.show_open)
+        .open(&mut open)
         .default_width(460.0)
         .show(ctx, |ui| {
-            if self.open_subtitle_mode {
+            if subtitle_mode {
                 ui.label("Path of the .srt/.ass subtitle file to attach:");
             } else {
                 ui.label("File path or URL (http, https, rtsp, mms…):");
@@ -1018,7 +1024,7 @@ impl VlcApp {
             let response = ui.add(edit);
             ui.add_space(6.0);
             ui.horizontal(|ui| {
-                if self.open_subtitle_mode {
+                if subtitle_mode {
                     let attach = ui.button("Attach to current media").clicked()
                         && !self.open_path.trim().is_empty();
                     if attach {
@@ -1028,31 +1034,35 @@ impl VlcApp {
                         }
                         self.open_path.clear();
                         self.open_subtitle_mode = false;
-                        self.show_open = false;
+                        open = false;
                     }
                 } else {
                     if ui.button("Play now").clicked() {
                         self.enqueue_source(true);
+                        open = false;
                     }
                     if ui.button("Add to playlist").clicked() {
                         self.enqueue_source(false);
+                        open = false;
                     }
                 }
                 if ui.button("Cancel").clicked() {
                     self.open_path.clear();
                     self.open_subtitle_mode = false;
-                    self.show_open = false;
+                    open = false;
                 }
             });
-            if self.open_subtitle_mode {
+            if subtitle_mode {
                 response.request_focus();
             }
         });
+        self.show_open = open;
     }
 
     fn draw_equalizer_window(&mut self, ctx: &egui::Context) {
+        let mut open = self.show_equalizer;
         egui::Window::new("Equalizer")
-            .open(&mut self.show_equalizer)
+            .open(&mut open)
             .default_width(560.0)
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
@@ -1137,11 +1147,13 @@ impl VlcApp {
                         .weak(),
                 );
             });
+        self.show_equalizer = open;
     }
 
     fn draw_help_window(&mut self, ctx: &egui::Context) {
+        let mut open = self.show_help;
         egui::Window::new("Help & Settings")
-            .open(&mut self.show_help)
+            .open(&mut open)
             .default_width(520.0)
             .show(ctx, |ui| {
                 ui.strong("Keyboard shortcuts (VLC-style)");
@@ -1202,6 +1214,7 @@ impl VlcApp {
                     ui.monospace(diag.as_str());
                 }
             });
+        self.show_help = open;
     }
 
     fn draw_error_toast(&mut self, ctx: &egui::Context) {
