@@ -457,11 +457,15 @@ impl VlcApp {
                         return;
                     }
                     let current = self.controller.playlist.current_index();
-                    for index in 0..len {
-                        let (title, source) = {
-                            let item = &self.controller.playlist.items()[index];
-                            (item.title.clone(), item.source.clone())
-                        };
+                    let items: Vec<(usize, String, String)> = self
+                        .controller
+                        .playlist
+                        .items()
+                        .iter()
+                        .enumerate()
+                        .map(|(index, item)| (index, item.title.clone(), item.source.clone()))
+                        .collect();
+                    for (index, title, source) in items {
                         let is_current = current == Some(index);
                         let marker = if is_current { "▶ " } else { "" };
                         ui.horizontal(|ui| {
@@ -477,7 +481,7 @@ impl VlcApp {
                             .rounding(egui::Rounding::same(6.0));
                             if ui
                                 .add_sized([width, 22.0], btn)
-                                .on_hover_text(&source)
+                                .on_hover_text(source)
                                 .clicked()
                             {
                                 if let Err(e) = self.controller.play_index(index) {
@@ -943,7 +947,7 @@ impl VlcApp {
             }
             for track in &tracks.audio {
                 if ui
-                    .selectable_label(track.selected, &track.name)
+                    .selectable_label(track.selected, track.name.as_str())
                     .clicked()
                 {
                     if let Err(e) = self.controller.set_audio_track(Some(track.id)) {
@@ -965,7 +969,7 @@ impl VlcApp {
             }
             for track in &tracks.subtitle {
                 if ui
-                    .selectable_label(track.selected, &track.name)
+                    .selectable_label(track.selected, track.name.as_str())
                     .clicked()
                 {
                     if let Err(e) = self.controller.set_subtitle_track(Some(track.id)) {
@@ -1065,7 +1069,7 @@ impl VlcApp {
                                     && self.controller.state.equalizer.as_deref()
                                         == Some(preset.name.as_str());
                                 if ui
-                                    .selectable_label(is_current, &preset.name)
+                                    .selectable_label(is_current, preset.name.as_str())
                                     .clicked()
                                 {
                                     self.eq_enabled = true;
@@ -1191,7 +1195,7 @@ impl VlcApp {
                     ui.add_space(10.0);
                     ui.strong("libvlc runtime detection");
                     ui.separator();
-                    ui.monospace(diag);
+                    ui.monospace(diag.as_str());
                 }
             });
     }
@@ -1231,12 +1235,12 @@ impl VlcApp {
 
     fn sync_window_title(&mut self, ctx: &egui::Context) {
         let title = self.controller.state.title.clone();
-        if title != self.last_title_sent && !title.is_empty() {
-            self.last_title_sent = title.clone();
+        if !title.is_empty() && title != self.last_title_sent {
             ctx.send_viewport_cmd(egui::ViewportCommand::Title(format!(
                 "{title} — VLC-Rust Modern"
             )));
         }
+        self.last_title_sent = title;
     }
 }
 
@@ -1255,7 +1259,7 @@ impl eframe::App for VlcApp {
         // (near-zero CPU) otherwise.
         let busy = self.controller.state.is_playing()
             || self.scrub_preview.is_some()
-            || (self.controls_alpha > 0.0 && self.controls_alpha < 0.98);
+            || self.controls_alpha > 0.0 && self.controls_alpha < 0.98;
         if busy {
             ctx.request_repaint_after(Duration::from_millis(16));
         }

@@ -1,7 +1,10 @@
 # VLC-Rust Modern
 
-A cross-platform media player written in Rust that preserves VLC's proven
+A Windows-focused media player written in Rust that preserves VLC's proven
 media workflows and wraps them in a modern, GPU-rendered UI.
+
+Primary target: **Windows 10/11 (x64)**. The pure-Rust core and the stub
+backend compile on any platform, which keeps development and CI frictionless.
 
 ![CI](https://github.com/sayem-commits/VLC/actions/workflows/ci.yml/badge.svg)
 ![Pages](https://github.com/sayem-commits/VLC/actions/workflows/pages.yml/badge.svg)
@@ -20,7 +23,7 @@ The player ships two backends behind one `MediaBackend` trait:
 | Crate | Purpose | Needs VLC installed? |
 |---|---|---|
 | `backend-stub` | Simulated playback for tests, CI and demo mode. **Default.** | No |
-| `backend-libvlc` | Real playback; loads `libvlc` at runtime via `dlopen` (feature `libvlc`). | At runtime only |
+| `backend-libvlc` | Real playback; loads `libvlc.dll` at runtime via `dlopen` (feature `libvlc`). | At runtime only |
 
 Because nothing links against VLC at build time, `cargo check --workspace` and
 `cargo test` succeed on a bare machine with **no C/VLC SDK installed**.
@@ -71,9 +74,9 @@ The `libvlc` backend resolves the VLC shared library **at runtime**:
 
 | Platform | Library searched for |
 |---|---|
-| Windows | `libvlc.dll` — e.g. `C:\Program Files\VideoLAN\VLC\libvlc.dll` |
-| macOS | `libvlc.dylib` — e.g. `/Applications/VLC.app/Contents/MacOS/lib/libvlc.dylib` |
-| Linux | `libvlc.so.5` — shipped by the `vlc` / `libvlc` packages |
+| **Windows** | **`libvlc.dll` — e.g. `C:\Program Files\VideoLAN\VLC\libvlc.dll`** |
+| macOS | `libvlc.dylib` (detected too, for contributors building off-Windows) |
+| Linux | `libvlc.so.5` (detected too, for contributors building off-Windows) |
 
 Search order:
 
@@ -118,10 +121,11 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
 
-CI (`.github/workflows/ci.yml`) runs fmt + clippy + tests on Linux, Windows and
-macOS — including with `backend-libvlc/libvlc` enabled *without* the VLC SDK
-installed, proving the FFI compiles clean everywhere. The static showcase site
-(`site/`) deploys automatically to GitHub Pages (`.github/workflows/pages.yml`).
+CI (`.github/workflows/ci.yml`) runs fmt + clippy + tests on `windows-latest`
+— including with `backend-libvlc/libvlc` enabled *without* the VLC SDK
+installed, proving the FFI compiles clean without any VLC tooling. The static
+showcase site (`site/`) deploys automatically to GitHub Pages
+(`.github/workflows/pages.yml`).
 
 ## Video output
 

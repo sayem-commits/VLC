@@ -4,18 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>VLC-Rust Modern — a media player written in Rust</title>
-  <meta name="description" content="Cross-platform media player in Rust with a modern VLC-style UI: floating transport bar, hover-to-hide controls, smooth scrubbing, playlist drawer, A-B loop, equalizer and full keyboard shortcuts." />
+  <meta name="description" content="Windows media player in Rust with a modern VLC-style UI: floating transport bar, hover-to-hide controls, smooth scrubbing, playlist drawer, A-B loop, equalizer and full keyboard shortcuts." />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">Cross-platform · Rust · GPU-rendered UI</p>
+      <p class="eyebrow">Windows · Rust · GPU-rendered UI</p>
       <h1>VLC-Rust <span class="accent">Modern</span></h1>
       <p class="tagline">
-        A media player that keeps the VLC workflows you know — playlists, track
-        selection, A-B loop, the 10-band equalizer — and wraps them in a modern,
-        fast egui interface with a floating translucent transport bar.
+        A Windows media player that keeps the VLC workflows you know — playlists,
+        track selection, A-B loop, the 10-band equalizer — and wraps them in a
+        modern, fast egui interface with a floating translucent transport bar.
       </p>
       <div class="cta-row">
         <a class="btn primary" href="#download">Download</a>
@@ -61,17 +61,16 @@
     <section id="download" class="section">
       <h2>Download</h2>
       <p>
-        Prebuilt binaries are attached to each
-        <a href="https://github.com/sayem-commits/VLC/releases">GitHub release</a>:
-        <code>windows-x64</code>, <code>macos-aarch64</code> and
-        <code>linux-x64</code> archives. Unzip and run the <code>vlc-rust-modern</code>
-        executable — no installer required.
+        Prebuilt Windows binaries are attached to each
+        <a href="https://github.com/sayem-commits/VLC/releases">GitHub release</a>
+        as a <code>windows-x64</code> archive. Unzip and run the
+        <code>vlc-rust-modern.exe</code> — no installer required.
       </p>
       <p class="muted">
-        The Windows / macOS builds bundle against your installed VLC runtime when
-        present; otherwise the app starts in demo mode with a simulated backend so
-        you can explore the UI. Install <a href="https://www.videolan.org/vlc/">VLC</a>
-        for real playback.
+        The Windows build loads your installed VLC runtime (<code>libvlc.dll</code>)
+        when present; otherwise the app starts in demo mode with a simulated backend
+        so you can explore the UI. Install
+        <a href="https://www.videolan.org/vlc/">VLC</a> for real playback.
       </p>
     </section>
 

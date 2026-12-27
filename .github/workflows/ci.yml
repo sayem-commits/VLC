@@ -11,10 +11,10 @@ env:
 
 jobs:
   fmt:
-    name: rustfmt
-    runs-on: ubuntu-latest
-    # Informational for now: run `cargo fmt --all` locally and commit the
-    # result, then flip `continue-on-error` to `false` to make this blocking.
+    name: rustfmt (windows)
+    runs-on: windows-latest
+    # Informational for now: run `cargo fmt --all` locally, commit the result,
+    # then remove `continue-on-error` to make this blocking.
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -25,8 +25,8 @@ jobs:
         run: cargo fmt --all -- --check
 
   clippy:
-    name: clippy
-    runs-on: ubuntu-latest
+    name: clippy (windows)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -37,19 +37,15 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
 
   test:
-    name: test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+    name: test (windows)
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: cargo test (default features, stub backend)
         run: cargo test --workspace
-      - name: cargo test (libvlc FFI module compiles without the SDK)
+      - name: cargo test (libvlc FFI compiles without the VLC SDK)
         run: cargo test --workspace --features backend-libvlc/libvlc
       - name: cargo build (release)
         run: cargo build --release --workspace

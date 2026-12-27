@@ -54,7 +54,6 @@ pub struct StubBackend {
 /// The currently "loaded" simulated media.
 #[derive(Debug)]
 struct StubMedia {
-    source: String,
     duration: Duration,
 }
 
@@ -182,7 +181,6 @@ impl MediaBackend for StubBackend {
             return Err(MediaError::load("stub configured to fail"));
         }
         self.media = Some(StubMedia {
-            source: source.to_string(),
             duration: self.simulated_duration,
         });
         self.resume_position = Duration::ZERO;
