@@ -72,6 +72,19 @@ jobs:
             echo "::error::cargo test failed (see raw log)"
           fi
       - name: cargo test (libvlc FFI compiles without the VLC SDK)
-        run: cargo test --workspace --features backend-libvlc/libvlc
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --features backend-libvlc/libvlc --message-format=short 2>&1 | tee vlc_out.txt
+      - name: surface libvlc-feature errors as check annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "error|FAILED|panicked|failures:|---- " vlc_out.txt | head -12 > errs.txt || true
+          if [ -s errs.txt ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < errs.txt
+          else
+            echo "::error::libvlc-feature test failed (see raw log)"
+          fi
       - name: cargo build (release)
         run: cargo build --release --workspace
