@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VLC-Rust Modern — a media player written in Rust</title>
+  <meta name="description" content="Cross-platform media player in Rust with a modern VLC-style UI: floating transport bar, hover-to-hide controls, smooth scrubbing, playlist drawer, A-B loop, equalizer and full keyboard shortcuts." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">Cross-platform · Rust · GPU-rendered UI</p>
+      <h1>VLC-Rust <span class="accent">Modern</span></h1>
+      <p class="tagline">
+        A media player that keeps the VLC workflows you know — playlists, track
+        selection, A-B loop, the 10-band equalizer — and wraps them in a modern,
+        fast egui interface with a floating translucent transport bar.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="#download">Download</a>
+        <a class="btn" href="#build">Build from source</a>
+        <a class="btn ghost" href="https://github.com/sayem-commits/VLC">GitHub repository</a>
+      </div>
+      <div class="hero-mock" role="img" aria-label="Stylized screenshot of the player UI">
+        <div class="mock-screen">
+          <div class="mock-title">Sintel Trailer (simulated).mp4</div>
+          <div class="mock-state">playing · 01:24 / 14:48 · 19%</div>
+        </div>
+        <div class="mock-bar">
+          <div class="mock-scrub"><div class="mock-fill"></div><div class="mock-knob"></div></div>
+          <div class="mock-controls">
+            <span>⏮</span><span class="mock-play">⏸</span><span>⏭</span><span>⏹</span>
+            <span class="mock-sep"></span>
+            <span>🔊</span><span class="mock-vol"><span class="mock-vol-fill"></span></span>
+            <span class="mock-sep"></span>
+            <span>1.25×</span><span>A 01:24</span><span>B 02:10</span>
+            <span class="mock-sep"></span>
+            <span>Audio: EN</span><span>Subtitles: Off</span><span>🔁1</span><span>🔀</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="features" class="section">
+      <h2>Features</h2>
+      <div class="grid">
+        <div class="card"><h3>floating transport bar</h3><p>Translucent bottom bar that fades away while you watch and returns the moment you move the mouse.</p></div>
+        <div class="card"><h3>smooth scrubbing</h3><p>Live position preview with throttled seeking — scrub feels instant without hammering the decoder.</p></div>
+        <div class="card"><h3>chapter &amp; playlist drawer</h3><p>VLC-style side drawer: reorder, jump, bookmark positions, loop one/all, shuffle.</p></div>
+        <div class="card"><h3>track selectors</h3><p>Audio and subtitle track menus, external <code>.srt</code>/<code>.ass</code> loading, VLC-style cycling hotkeys (<kbd>B</kbd>/<kbd>V</kbd>).</p></div>
+        <div class="card"><h3>playback speed</h3><p>0.25×–4.00× rate control and a 10-band graphic equalizer with classic presets.</p></div>
+        <div class="card"><h3>A-B loop</h3><p>Mark loop points on the fly; enforced by the backend when supported, emulated by the core otherwise.</p></div>
+        <div class="card"><h3>hardware acceleration</h3><p>Hardware-decoding toggle that recreates the libvlc runtime with <code>--avcodec-hw</code> settings.</p></div>
+        <div class="card"><h3>drag &amp; drop + shortcuts</h3><p>Drop files anywhere to enqueue, and drive everything from the keyboard with VLC mappings.</p></div>
+      </div>
+    </section>
+
+    <section id="download" class="section">
+      <h2>Download</h2>
+      <p>
+        Prebuilt binaries are attached to each
+        <a href="https://github.com/sayem-commits/VLC/releases">GitHub release</a>:
+        <code>windows-x64</code>, <code>macos-aarch64</code> and
+        <code>linux-x64</code> archives. Unzip and run the <code>vlc-rust-modern</code>
+        executable — no installer required.
+      </p>
+      <p class="muted">
+        The Windows / macOS builds bundle against your installed VLC runtime when
+        present; otherwise the app starts in demo mode with a simulated backend so
+        you can explore the UI. Install <a href="https://www.videolan.org/vlc/">VLC</a>
+        for real playback.
+      </p>
+    </section>
+
+    <section id="build" class="section">
+      <h2>Build from source</h2>
+      <pre><code>git clone https://github.com/sayem-commits/VLC.git
+cd VLC
+
+# Demo build — compiles anywhere, no VLC SDK needed
+cargo run -p ui-egui
+
+# Real playback through libvlc (runtime dlopen, still no SDK)
+cargo run -p ui-egui --features libvlc
+
+# Tests &amp; lints
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings</code></pre>
+      <p class="muted">Requires a stable Rust toolchain (2021 edition). The libvlc backend loads <code>libvlc.so.5</code> / <code>libvlc.dylib</code> / <code>libvlc.dll</code> at runtime — set <code>VLC_LIBVLC_PATH</code> and <code>VLC_PLUGIN_PATH</code> if VLC is installed somewhere unusual.</p>
+    </section>
+
+    <section id="shortcuts" class="section">
+      <h2>Keyboard shortcuts</h2>
+      <table>
+        <tr><th>Key</th><th>Action</th></tr>
+        <tr><td><kbd>Space</kbd></td><td>Play / pause</td></tr>
+        <tr><td><kbd>S</kbd></td><td>Stop</td></tr>
+        <tr><td><kbd>F</kbd></td><td>Fullscreen</td></tr>
+        <tr><td><kbd>←</kbd>/<kbd>→</kbd></td><td>Seek −10 s / +10 s (Shift 3 s · Ctrl 60 s)</td></tr>
+        <tr><td><kbd>↑</kbd>/<kbd>↓</kbd></td><td>Volume</td></tr>
+        <tr><td><kbd>M</kbd></td><td>Mute</td></tr>
+        <tr><td><kbd>N</kbd>/<kbd>P</kbd></td><td>Next / previous</td></tr>
+        <tr><td><kbd>L</kbd></td><td>Loop Off → All → One</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Shuffle</td></tr>
+        <tr><td><kbd>B</kbd>/<kbd>V</kbd></td><td>Cycle audio / subtitles</td></tr>
+        <tr><td><kbd>E</kbd></td><td>Equalizer</td></tr>
+        <tr><td><kbd>O</kbd></td><td>Open path or URL</td></tr>
+        <tr><td><kbd>F1</kbd></td><td>Help</td></tr>
+      </table>
+    </section>
+
+    <section id="architecture" class="section">
+      <h2>Architecture</h2>
+      <pre><code>vlc/                        Cargo workspace
+├── player-core/            state machine, playlist, A-B loop, EQ, tracks, MediaBackend trait
+├── backend-stub/           dependency-free simulated backend (tests, CI, demo mode)
+├── backend-libvlc/         real playback — libvlc resolved at runtime via dlopen
+└── ui-egui/                eframe/egui GPU-rendered desktop UI</code></pre>
+      <p>
+        <code>player-core</code> owns all player behaviour and is fully
+        backend-agnostic; backends only implement a single <code>MediaBackend</code>
+        trait whose methods have safe defaults. That keeps <code>cargo check
+        --workspace</code> and <code>cargo test</code> green on machines with no
+        media SDK installed, while the same binary can drive real VLC playback
+        when the runtime is available.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>VLC-Rust Modern — an independent Rust project inspired by VLC's workflows. Not affiliated with VideoLAN.</p>
+    <p><a href="https://github.com/sayem-commits/VLC">github.com/sayem-commits/VLC</a> · MIT licensed</p>
+  </footer>
+</body>
+</html>

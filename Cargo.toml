@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+    "player-core",
+    "backend-stub",
+    "backend-libvlc",
+    "ui-egui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["VLC-Rust Modern contributors"]
+repository = "https://github.com/sayem-commits/VLC"
+description = "Cross-platform Rust media player with a modern VLC-style UI."
+
+[workspace.dependencies]
+player-core = { path = "player-core" }
+backend-stub = { path = "backend-stub" }
+backend-libvlc = { path = "backend-libvlc" }
+eframe = "0.27"
+egui = "0.27"
+libloading = "0.8"

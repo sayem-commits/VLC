@@ -1,0 +1,17 @@
+[package]
+name = "backend-libvlc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "libvlc playback backend that loads libvlc at runtime via dlopen (no build-time VLC SDK required)."
+
+[features]
+default = []
+# Compile the real libvlc integration (runtime dlopen via libloading).
+libvlc = ["dep:libloading"]
+
+[dependencies]
+player-core = { workspace = true }
+libloading = { workspace = true, optional = true }
