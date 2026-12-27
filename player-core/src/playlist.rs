@@ -226,7 +226,7 @@ mod tests {
 
     #[test]
     fn next_advances_and_stops() {
-        let p = pl();
+        let mut p = pl();
         assert_eq!(p.next_index(false, false, false), Some(1));
         p.select(2);
         assert_eq!(p.next_index(false, false, false), None);
@@ -234,21 +234,21 @@ mod tests {
 
     #[test]
     fn loop_all_wraps() {
-        let p = pl();
+        let mut p = pl();
         p.select(2);
         assert_eq!(p.next_index(false, true, false), Some(0));
     }
 
     #[test]
     fn loop_one_stays() {
-        let p = pl();
+        let mut p = pl();
         p.select(1);
         assert_eq!(p.next_index(true, false, false), Some(1));
     }
 
     #[test]
     fn prev_stops_at_start_unless_loop_all() {
-        let p = pl();
+        let mut p = pl();
         p.select(0);
         assert_eq!(p.prev_index(false), Some(0));
         assert_eq!(p.prev_index(true), Some(2));

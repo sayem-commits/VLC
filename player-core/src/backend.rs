@@ -173,6 +173,18 @@ mod tests {
             self.calls.fetch_add(1, Ordering::SeqCst);
             Ok(())
         }
+
+        fn play(&mut self) -> Result<(), MediaError> {
+            Ok(())
+        }
+
+        fn pause(&mut self) -> Result<(), MediaError> {
+            Ok(())
+        }
+
+        fn stop(&mut self) -> Result<(), MediaError> {
+            Ok(())
+        }
     }
 
     #[test]

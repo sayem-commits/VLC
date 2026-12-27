@@ -64,8 +64,6 @@ impl PlaybackState {
                 | (Opening, Playing)
                 | (Opening, Paused)
                 | (Opening, Stopped)
-                // A paused stream can drop to idle when the item is unloaded.
-                | (Paused, Idle)
         )
     }
 }

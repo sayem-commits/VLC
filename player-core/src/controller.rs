@@ -1,10 +1,11 @@
-//! The controller: drives a [`MediaBackend`] and keeps a [`PlayerState`] and
+//! The controller: drives a [`crate::backend::MediaBackend`] and keeps a
+//! [`PlayerState`] and
 //! [`Playlist`] in sync. This is the single object the UI talks to.
 
 use std::time::Duration;
 
 use crate::ab_loop::{make_bookmark, Bookmark};
-use crate::backend::{BoxedBackend, MediaBackend};
+use crate::backend::BoxedBackend;
 use crate::error::MediaError;
 use crate::equalizer::EqualizerPreset;
 use crate::playlist::{Playlist, PlaylistItem};
