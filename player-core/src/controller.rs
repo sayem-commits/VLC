@@ -288,7 +288,9 @@ impl PlayerController {
         self.with_backend(|b| b.add_subtitle_file(path))
     }
 
-    /// Apply an equalizer preset (`None` disables it).
+    /// Apply an equalizer preset (`None` disables it). The selection stays
+    /// UI-visible even when the backend cannot apply it (same policy as
+    /// volume/mute).
     pub fn set_equalizer(&mut self, preset: Option<&EqualizerPreset>) -> Result<(), MediaError> {
         self.state.set_equalizer(preset);
         let gains = preset.map(|p| {
@@ -298,7 +300,8 @@ impl PlayerController {
             }
             g
         });
-        self.with_backend(|b| b.set_equalizer(gains))
+        let _ = self.with_backend(|b| b.set_equalizer(gains));
+        Ok(())
     }
 
     /// Set the A-B loop endpoints on the state and push them to the backend.
