@@ -134,10 +134,4 @@ mod tests {
         assert!(!s.shuffle);
         assert!(s.recents.is_empty());
     }
-
-    #[test]
-    fn loop_mode_is_clamped() {
-        // The loader clamps to 0..=2; verify the constant surface.
-        assert_eq!(2_u8.min(2), 2);
-    }
 }

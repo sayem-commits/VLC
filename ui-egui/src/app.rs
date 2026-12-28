@@ -1812,9 +1812,9 @@ fn apply_modern_theme(style: &mut egui::Style) {
     style.visuals.faint_bg_color = egui::Color32::from_rgb(0x1e, 0x21, 0x2a);
     style.visuals.extreme_bg_color = egui::Color32::from_rgb(0x0a, 0x0b, 0x0e);
     style.visuals.window_stroke =
-        egui::Stroke::new(1.0, egui::Color32::from_rgb(0x2c, 0x30, 0x3c));
+        egui::Stroke::new(1.0_f32, egui::Color32::from_rgb(0x2c, 0x30, 0x3c));
     style.visuals.selection.bg_fill = ACCENT_BG;
-    style.visuals.selection.stroke = egui::Stroke::new(1.0, ACCENT);
+    style.visuals.selection.stroke = egui::Stroke::new(1.0_f32, ACCENT);
     for widget in [
         &mut style.visuals.widgets.noninteractive,
         &mut style.visuals.widgets.inactive,
