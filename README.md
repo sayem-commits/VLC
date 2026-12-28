@@ -9,9 +9,12 @@ backend compile on any platform, which keeps development and CI frictionless.
 ![CI](https://github.com/sayem-commits/VLC/actions/workflows/ci.yml/badge.svg)
 ![Pages](https://github.com/sayem-commits/VLC/actions/workflows/pages.yml/badge.svg)
 
-- **Floating translucent transport bar** that hides while you watch and returns on mouse movement
-- **Smooth scrubbing** with live position preview and throttled seeking
-- **Chapter / playlist drawer** with bookmarks, loop one/all and shuffle
+- **Floating translucent transport bar** that hides while you watch (or **pin** it), drawn with crisp **vector icons**
+- **Smooth scrubbing** with live hover-time preview and throttled seeking
+- **Native file dialogs** (`O`) with a **recent files** list, plus drag & drop anywhere
+- **On-screen display** feedback for seek, volume, speed, loop and bookmarks
+- **Click the video to pause** · **double-click for fullscreen** — like every modern player
+- **Chapter / playlist drawer** with **live search filter**, durations, bookmarks, loop one/all and shuffle
 - **Subtitle & audio track selectors**, external `.srt`/`.ass` loading
 - **Playback speed** (0.25×–4×) and a 10-band **equalizer** with classic presets
 - **A-B loop** — enforced by the backend when supported, emulated by the core otherwise
@@ -110,7 +113,8 @@ disabled (playback restarts).
 | `R` | Shuffle |
 | `B` / `V` | Cycle audio track / subtitles |
 | `E` | Equalizer |
-| `O` | Open path or URL |
+| `O` | Open files (native dialog) |
+| `I` | Open URL or path |
 | `F1` | Help & settings |
 
 ## Development
@@ -126,6 +130,13 @@ CI (`.github/workflows/ci.yml`) runs fmt + clippy + tests on `windows-latest`
 installed, proving the FFI compiles clean without any VLC tooling. The static
 showcase site (`site/`) deploys automatically to GitHub Pages
 (`.github/workflows/pages.yml`).
+
+## Settings that persist
+
+Volume, loop mode, shuffle, the transport-bar pin and the hardware-decoding
+preference are saved to `%APPDATA%\VLC-Rust Modern\settings.cfg` and restored
+on launch, together with the last ten opened sources (shown under *Recent* in
+the Open dialog window).
 
 ## Video output
 

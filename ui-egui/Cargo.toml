@@ -22,3 +22,5 @@ egui = { workspace = true }
 player-core = { workspace = true }
 backend-stub = { workspace = true }
 backend-libvlc = { workspace = true }
+# Native file dialogs (Windows IFileDialog; no default features needed there).
+rfd = { version = "0.13", default-features = false }
