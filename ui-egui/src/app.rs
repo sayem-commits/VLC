@@ -1816,7 +1816,7 @@ fn apply_modern_theme(style: &mut egui::Style) {
     style.visuals.selection.bg_fill = ACCENT_BG;
     style.visuals.selection.stroke = egui::Stroke::new(1.0, ACCENT);
     for widget in [
-        &mut style.visuals.widgets.non_interactive,
+        &mut style.visuals.widgets.noninteractive,
         &mut style.visuals.widgets.inactive,
         &mut style.visuals.widgets.hovered,
         &mut style.visuals.widgets.active,
