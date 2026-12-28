@@ -1,0 +1,26 @@
+[package]
+name = "ui-egui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "GPU-rendered desktop UI for VLC-Rust Modern (eframe/egui, 60+ FPS)."
+
+[features]
+default = []
+# Propagate the libvlc integration to the backend crate.
+libvlc = ["backend-libvlc/libvlc"]
+
+[[bin]]
+name = "vlc-rust-modern"
+path = "src/main.rs"
+
+[dependencies]
+eframe = { workspace = true }
+egui = { workspace = true }
+player-core = { workspace = true }
+backend-stub = { workspace = true }
+backend-libvlc = { workspace = true }
+# Native file dialogs (Windows IFileDialog; no default features needed there).
+rfd = { version = "0.13", default-features = false }

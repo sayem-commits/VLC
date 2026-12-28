@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    name: rustfmt (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      # Informational until a rustfmt-formatted baseline is committed: the
+      # step is allowed to fail (shows as a warning, never fails the job).
+      - name: cargo fmt --check (informational)
+        continue-on-error: true
+        run: cargo fmt --all -- --check
+
+  clippy:
+    name: clippy (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo clippy
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo clippy --workspace --all-targets --message-format=short -- -D warnings 2>&1 | tee clippy_out.txt
+      - name: surface errors as check annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "error" clippy_out.txt | head -8 > errs.txt || true
+          if [ -s errs.txt ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < errs.txt
+          else
+            echo "::error::clippy failed (see raw log)"
+          fi
+
+  test:
+    name: test (windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo test (default features, stub backend)
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --message-format=short 2>&1 | tee test_out.txt
+      - name: surface errors as check annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "error|FAILED|panicked|failures:|---- " test_out.txt | head -12 > errs.txt || true
+          if [ -s errs.txt ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < errs.txt
+          else
+            echo "::error::cargo test failed (see raw log)"
+          fi
+      - name: cargo test (libvlc FFI compiles without the VLC SDK)
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test --workspace --features backend-libvlc/libvlc --message-format=short 2>&1 | tee vlc_out.txt
+      - name: surface libvlc-feature errors as check annotations
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "error|FAILED|panicked|failures:|---- " vlc_out.txt | head -12 > errs.txt || true
+          if [ -s errs.txt ]; then
+            while IFS= read -r line; do echo "::error::$line"; done < errs.txt
+          else
+            echo "::error::libvlc-feature test failed (see raw log)"
+          fi
+      - name: cargo build (release)
+        run: cargo build --release --workspace

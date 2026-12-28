@@ -1,0 +1,16 @@
+[package]
+name = "backend-stub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Dependency-free mock playback backend used for tests, CI and demo mode."
+
+[features]
+default = []
+
+[dependencies]
+player-core = { workspace = true }
+
+[dev-dependencies]
