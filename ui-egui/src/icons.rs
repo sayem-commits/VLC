@@ -63,7 +63,7 @@ impl Icon {
             Icon::Prev => {
                 painter.rect_filled(
                     Rect::from_min_max(pt(0.18, 0.26), pt(0.26, 0.74)),
-                    Rounding::ZERO,
+                    Rounding::same(0.0),
                     color,
                 );
                 painter.add(Shape::convex_polygon(
@@ -75,7 +75,7 @@ impl Icon {
             Icon::Next => {
                 painter.rect_filled(
                     Rect::from_min_max(pt(0.74, 0.26), pt(0.82, 0.74)),
-                    Rounding::ZERO,
+                    Rounding::same(0.0),
                     color,
                 );
                 painter.add(Shape::convex_polygon(
@@ -125,23 +125,22 @@ impl Icon {
                     arc_points(c, radius, start, end, 22),
                     w,
                 ));
-                // Arrow head at the arc end, pointing along the tangent.
+                // Arrow head at the arc end, pointing along the sweep.
                 let end_rad = end.to_radians();
-                let tangent = Pos2::new(
-                    c.x + radius * (-end_rad.sin()),
-                    c.y + radius * (end_rad.cos()),
-                );
+                let tangent = Pos2::new(c.x + radius * end_rad.cos(), c.y + radius * end_rad.sin());
+                let dir = Pos2::new(end_rad.sin(), -end_rad.cos());
+                let perp = Pos2::new(-dir.y, dir.x);
                 let tip = Pos2::new(
-                    tangent.x + (tangent.x - c.x) * 0.0 + (-end_rad.sin()) * s * 0.14,
-                    tangent.y + (end_rad.cos()) * s * 0.14,
+                    tangent.x + dir.x * s * 0.14,
+                    tangent.y + dir.y * s * 0.14,
                 );
                 let base1 = Pos2::new(
-                    tangent.x + (-end_rad.cos()) * s * 0.09,
-                    tangent.y + (end_rad.sin()) * s * 0.09,
+                    tangent.x + perp.x * s * 0.09,
+                    tangent.y + perp.y * s * 0.09,
                 );
                 let base2 = Pos2::new(
-                    tangent.x - (-end_rad.cos()) * s * 0.09,
-                    tangent.y - (end_rad.sin()) * s * 0.09,
+                    tangent.x - perp.x * s * 0.09,
+                    tangent.y - perp.y * s * 0.09,
                 );
                 painter.add(Shape::convex_polygon(
                     vec![tip, base1, base2],

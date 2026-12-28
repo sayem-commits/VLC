@@ -8,6 +8,8 @@
 //! ```
 
 mod app;
+mod icons;
+mod settings;
 
 fn main() -> eframe::Result<()> {
     let options = eframe::NativeOptions {

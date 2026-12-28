@@ -13,17 +13,14 @@
 //! Settings (volume, loop, shuffle, pin, hardware decoding, recents)
 //! persist to a small config file between sessions.
 
-mod icons;
-mod settings;
-
 use std::cell::Cell;
 use std::time::{Duration, Instant};
 
 use eframe::egui;
 use player_core::{BoxedBackend, EqualizerPreset, LoopMode, PlaybackState, PlayerController};
 
-use icons::Icon;
-use settings::Settings;
+use crate::icons::Icon;
+use crate::settings::Settings;
 
 /// Distance from the window bottom that counts as "hovering the transport zone".
 const TRANSPORT_ZONE_PX: f32 = 160.0;
@@ -40,9 +37,9 @@ const SETTINGS_FLUSH_AFTER: Duration = Duration::from_millis(600);
 
 const ACCENT: egui::Color32 = egui::Color32::from_rgb(0xE6, 0x8C, 0x07);
 const ACCENT_BG: egui::Color32 = egui::Color32::from_rgba_premultiplied(230, 140, 7, 55);
-const HOVER_BG: egui::Color32 = egui::Color32::from_white_alpha(16);
+const HOVER_BG: egui::Color32 = egui::Color32::from_rgba_premultiplied(16, 16, 16, 16);
 const TEXT: egui::Color32 = egui::Color32::from_rgb(232, 233, 238);
-const TEXT_DIM: egui::Color32 = egui::Color32::from_white_alpha(150);
+const TEXT_DIM: egui::Color32 = egui::Color32::from_rgba_premultiplied(150, 150, 150, 150);
 const SURFACE: egui::Color32 = egui::Color32::from_rgb(10, 11, 14);
 
 /// Which backend is currently attached to the controller.
@@ -312,9 +309,11 @@ impl VlcApp {
         }
     }
 
-    /// Enqueue a source from the URL window and play it.
+    /// Enqueue a source and play it. Note `enqueue` returns the item *id*,
+    /// not the playlist position — the new item always sits at the end.
     fn enqueue_and_play_source(&mut self, source: String) {
-        let index = self.controller.enqueue(source.as_str());
+        let _ = self.controller.enqueue(source.as_str());
+        let index = self.controller.playlist.len() - 1;
         self.play_index_and_note(index);
     }
 
@@ -324,8 +323,9 @@ impl VlcApp {
             self.show_error("Enter a file path or URL first");
             return;
         }
-        let index = self.controller.enqueue(source);
+        let _ = self.controller.enqueue(source);
         if play_now {
+            let index = self.controller.playlist.len() - 1;
             self.play_index_and_note(index);
         } else {
             self.show_osd("Added to playlist");
@@ -678,10 +678,7 @@ impl VlcApp {
                 } else {
                     title
                 };
-                ui.add(
-                    egui::Label::new(egui::RichText::new(label).strong())
-                        .truncate(),
-                );
+                ui.strong(label);
 
                 let (badge, color) = match self.backend_kind {
                     BackendKind::LibVlc => ("libvlc", ACCENT),
@@ -1818,7 +1815,14 @@ fn apply_modern_theme(style: &mut egui::Style) {
         egui::Stroke::new(1.0, egui::Color32::from_rgb(0x2c, 0x30, 0x3c));
     style.visuals.selection.bg_fill = ACCENT_BG;
     style.visuals.selection.stroke = egui::Stroke::new(1.0, ACCENT);
-    style.visuals.rounding = egui::Rounding::same(8.0);
+    for widget in [
+        &mut style.visuals.widgets.non_interactive,
+        &mut style.visuals.widgets.inactive,
+        &mut style.visuals.widgets.hovered,
+        &mut style.visuals.widgets.active,
+    ] {
+        widget.rounding = egui::Rounding::same(8.0);
+    }
     style.visuals.widgets.inactive.weak_bg_fill =
         egui::Color32::from_rgb(0x22, 0x25, 0x30);
     style.visuals.widgets.hovered.weak_bg_fill =
